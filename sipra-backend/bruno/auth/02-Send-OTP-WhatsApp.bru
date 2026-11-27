@@ -1,0 +1,30 @@
+meta {
+  name: Send OTP (WhatsApp)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/send-otp
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "phone": "{{phone}}",
+    "channel": "whatsapp"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Channel is whatsapp", function() {
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.data.delivery.channel).to.equal("whatsapp");
+  });
+}

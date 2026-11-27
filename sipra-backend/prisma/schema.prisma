@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ===============================
+// USER
+// ===============================
+
+model User {
+  id           String  @id @default(uuid()) @db.Char(36)
+  phone        String  @unique @db.VarChar(20)
+  passwordHash String  @map("password_hash") @db.VarChar(255)
+  fName        String  @map("f_name") @db.VarChar(100)
+  lName        String  @map("l_name") @db.VarChar(100)
+  email        String? @unique @db.VarChar(191)
+
+  otp          String?   @db.VarChar(10)
+  otpExpiresAt DateTime? @map("otp_expires_at")
+  isVerified   Boolean   @default(false) @map("is_verified")
+  refreshToken String?   @map("refresh_token") @db.Text
+
+  teacher Teacher?
+  student Student?
+  staff   Staff?
+
+  memberships TenantMembership[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// ===============================
+// TEACHER PROFILE
+// ===============================
+
+model Teacher {
+  id             String  @id @db.Char(36)
+  profileImage   String? @map("profile_image") @db.VarChar(255)
+  coverImage     String? @map("cover_image") @db.VarChar(255)
+  qualifications String? @db.Text
+  bio            String? @db.Text
+  nic            String? @db.VarChar(20)
+
+  user User @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("teachers")
+}
+
+// ===============================
+// STUDENT PROFILE
+// ===============================
+
+model Student {
+  id           String    @id @db.Char(36)
+  profileImage String?   @map("profile_image") @db.VarChar(255)
+  dateOfBirth  DateTime? @map("date_of_birth") @db.Date
+  gender       String?   @db.VarChar(20)
+  school       String?   @db.VarChar(191)
+  grade        String?   @db.VarChar(50)
+
+  user User @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("students")
+}
+
+// ===============================
+// STAFF PROFILE
+// ===============================
+
+model Staff {
+  id           String  @id @db.Char(36)
+  profileImage String? @map("profile_image") @db.VarChar(255)
+  designation  String? @db.VarChar(100)
+
+  user User @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("staff")
+}
+
+// ===============================
+// TENANT
+// ===============================
+
+model Tenant {
+  id        String @id @default(uuid()) @db.Char(36)
+  name      String @db.VarChar(191)
+  status    String @default("ACTIVE") @db.VarChar(30)
+  subdomain String @unique @db.VarChar(100)
+
+  isTrial         Boolean   @default(true) @map("is_trial")
+  isSubscribed    Boolean   @default(false) @map("is_subscribed")
+  nextPaymentDate DateTime? @map("next_payment_date")
+
+  subject  String? @db.VarChar(100)
+  isActive Boolean @default(true) @map("is_active")
+
+  memberships TenantMembership[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("tenants")
+}
+
+// ===============================
+// ROLE
+// ===============================
+
+model Role {
+  id          String  @id @default(uuid()) @db.Char(36)
+  name        String  @db.VarChar(100)
+  description String? @db.Text
+  isSystem    Boolean @default(false) @map("is_system")
+
+  memberships TenantMembership[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+
+// ===============================
+// PERMISSION
+// ===============================
+
+model Permission {
+  id          String  @id @default(uuid()) @db.Char(36)
+  name        String  @unique @db.VarChar(100)
+  description String? @db.Text
+
+  memberships MembershipPermission[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("permissions")
+}
+
+// ===============================
+// TENANT MEMBERSHIP
+// ===============================
+
+model TenantMembership {
+  id       String @id @default(uuid()) @db.Char(36)
+  userId   String @map("user_id") @db.Char(36)
+  tenantId String @map("tenant_id") @db.Char(36)
+  roleId   String @map("role_id") @db.Char(36)
+
+  status String @default("ACTIVE") @db.VarChar(30)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  permissions MembershipPermission[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, tenantId])
+  @@index([tenantId])
+  @@index([roleId])
+  @@map("tenant_memberships")
+}
+
+// ===============================
+// MEMBERSHIP PERMISSION
+// ===============================
+
+model MembershipPermission {
+  membershipId String @map("membership_id") @db.Char(36)
+  permissionId String @map("permission_id") @db.Char(36)
+
+  membership TenantMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  permission Permission       @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([membershipId, permissionId])
+  @@index([permissionId])
+  @@map("membership_permissions")
+}

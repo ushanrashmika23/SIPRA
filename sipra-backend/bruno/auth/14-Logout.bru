@@ -1,0 +1,30 @@
+meta {
+  name: Logout
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/auth/logout
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MTZjNDcyMy04NzM0LTQwNDYtODA1MC04ZTBlYWUxZjUwNzAiLCJwaG9uZSI6Iis5NDcxOTk0OTYzOSIsImVtYWlsIjoidXNoYW5yYXNobWlrYTIzQGdtYWlsLmNvbSIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTU4MDYxNDAsImV4cCI6MTc5NTgwNzA0MH0.xdwTZnDnPCGfEe5a5GaQ8Fvm5aeesQGVMlN4A9vgz0s
+}
+
+script:post-response {
+  bru.setEnvVar("accessToken", "");
+  bru.setEnvVar("refreshToken", "");
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Logged out successfully", function() {
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+}

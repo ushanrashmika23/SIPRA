@@ -1,0 +1,42 @@
+meta {
+  name: Login
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "identifier": "+94719949639",
+    "password": "abc123"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body?.data?.accessToken) {
+    bru.setEnvVar("accessToken", body.data.accessToken);
+  }
+  if (body?.data?.refreshToken) {
+    bru.setEnvVar("refreshToken", body.data.refreshToken);
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Returns accessToken, refreshToken, and user", function() {
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.data.accessToken).to.be.a("string");
+    expect(body.data.refreshToken).to.be.a("string");
+    expect(body.data.user.passwordHash).to.be.undefined;
+  });
+}

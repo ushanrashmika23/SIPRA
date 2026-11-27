@@ -1,0 +1,28 @@
+meta {
+  name: Get Me (Profile)
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MTZjNDcyMy04NzM0LTQwNDYtODA1MC04ZTBlYWUxZjUwNzAiLCJwaG9uZSI6Iis5NDcxOTk0OTYzOSIsImVtYWlsIjoidXNoYW5yYXNobWlrYTIzQGdtYWlsLmNvbSIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTU4MDU5ODQsImV4cCI6MTc5NTgwNjg4NH0.BtwmV1sKV_gQeWsBuCwsic20D-2q9i1GM2M9nz7o7NM
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Returns sanitized user profile", function() {
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.data.user.phone).to.be.a("string");
+    expect(body.data.user.passwordHash).to.be.undefined;
+  });
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Register
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "phone": "+94719949639",
+    "email": "ushanrashmika23@gmail.com",
+    "password": "abc123",
+    "fName": "John",
+    "lName": "Doe",
+    "channel": "email"
+  }
+}
+
+tests {
+  test("Status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  
+  test("User created and sanitized", function() {
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.data.user.phone).to.equal(bru.getEnvVar("phone"));
+    expect(body.data.user.passwordHash).to.be.undefined;
+    expect(body.data.user.otp).to.be.undefined;
+  });
+}

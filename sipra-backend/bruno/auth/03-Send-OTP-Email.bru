@@ -1,0 +1,30 @@
+meta {
+  name: Send OTP (Email)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/send-otp
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "ushanrashmika23@gmail.com",
+    "channel": "email"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Channel is email", function() {
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.data.delivery.channel).to.equal("email");
+  });
+}

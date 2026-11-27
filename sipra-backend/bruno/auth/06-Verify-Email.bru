@@ -1,0 +1,40 @@
+meta {
+  name: Verify Email
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/auth/verify-email
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "",
+    "otp": "{{otp}}"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body?.data?.accessToken) {
+    bru.setEnvVar("accessToken", body.data.accessToken);
+  }
+  if (body?.data?.refreshToken) {
+    bru.setEnvVar("refreshToken", body.data.refreshToken);
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Email verified and tokens issued", function() {
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.data.user.isVerified).to.equal(true);
+  });
+}
