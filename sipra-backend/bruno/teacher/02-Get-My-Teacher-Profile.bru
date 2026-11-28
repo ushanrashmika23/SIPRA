@@ -1,0 +1,28 @@
+meta {
+  name: Get My Teacher Profile
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/teachers/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Returns teacher profile", function() {
+    const body = res.getBody();
+    expect(body.data.teacher).to.be.an("object");
+    expect(body.data.teacher.user).to.be.an("object");
+  });
+}

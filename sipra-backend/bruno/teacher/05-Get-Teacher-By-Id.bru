@@ -1,0 +1,23 @@
+meta {
+  name: Get Teacher By ID
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/teachers/{{teacherId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Returns teacher by id", function() {
+    const body = res.getBody();
+    expect(body.data.teacher.id).to.equal(bru.getEnvVar("teacherId"));
+  });
+}

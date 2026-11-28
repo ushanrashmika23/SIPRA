@@ -1,0 +1,46 @@
+meta {
+  name: Register Teacher
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/teachers/register
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "profileImage": "https://example.com/profile.jpg",
+    "coverImage": "https://example.com/cover.jpg",
+    "qualifications": "B.Sc. in Mathematics, M.Ed.",
+    "bio": "Experienced mathematics instructor with 8+ years of teaching.",
+    "nic": "951234567V"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body?.data?.teacher?.id) {
+    bru.setEnvVar("teacherId", body.data.teacher.id);
+  }
+}
+
+tests {
+  test("Status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Teacher profile created with user association", function() {
+    const body = res.getBody();
+    expect(body.data.teacher).to.be.an("object");
+    expect(body.data.teacher.user).to.be.an("object");
+    expect(body.data.teacher.nic).to.equal("951234567V");
+  });
+}

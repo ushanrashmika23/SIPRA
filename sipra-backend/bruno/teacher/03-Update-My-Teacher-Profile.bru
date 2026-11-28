@@ -1,0 +1,34 @@
+meta {
+  name: Update My Teacher Profile
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/teachers/me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "qualifications": "B.Sc. in Mathematics, M.Ed., Ph.D.",
+    "bio": "Updated bio for mathematics instructor."
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Bio updated", function() {
+    const body = res.getBody();
+    expect(body.data.teacher.bio).to.equal("Updated bio for mathematics instructor.");
+  });
+}
