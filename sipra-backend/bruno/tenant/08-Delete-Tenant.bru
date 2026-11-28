@@ -1,0 +1,22 @@
+meta {
+  name: Delete Tenant
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/tenants/{{tenantId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+}

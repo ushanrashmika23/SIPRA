@@ -1,0 +1,27 @@
+meta {
+  name: Disable Tenant
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/tenants/{{tenantId}}/disable
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Tenant is disabled", function() {
+    const tenant = res.getBody().data.tenant;
+    expect(tenant.status).to.equal("DISABLED");
+  });
+}

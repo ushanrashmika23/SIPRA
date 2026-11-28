@@ -1,0 +1,33 @@
+meta {
+  name: Update Tenant
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/tenants/{{tenantId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Apex Mathematics Academy",
+    "subject": "Combined Mathematics"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Tenant updated", function() {
+    expect(res.getBody().data.tenant.name).to.equal("Apex Mathematics Academy");
+  });
+}

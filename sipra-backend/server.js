@@ -2,6 +2,9 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const authRoutes = require("./routes/authRoutes");
+const teacherRoutes = require("./routes/teacherRoutes");
+const tenentRoutes = require("./routes/tenentRoutes");
+const ResponseEntity = require("./util/responseEntity");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -15,10 +18,9 @@ app.get("/health", (_req, res) => {
   });
 });
 
-const teacherRoutes = require("./routes/teacherRoutes");
-const ResponseEntity = require("./util/responseEntity");
 app.use("/api/auth", authRoutes);
 app.use("/api/teachers", teacherRoutes);
+app.use("/api/tenants", tenentRoutes);
 
 app.use((_req, res) => {
   return ResponseEntity.notFound(res, "Route not found");

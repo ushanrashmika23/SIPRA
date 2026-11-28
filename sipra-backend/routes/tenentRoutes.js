@@ -1,0 +1,20 @@
+const express = require("express");
+const tenentsController = require("../controller/tenentsController");
+const { authenticate } = require("../middleware/authMiddleware");
+
+const router = express.Router();
+
+// Public availability check (must be declared before /:id)
+router.get("/check-availability", tenentsController.checkAvailability);
+
+// Authenticated tenant management routes (associated with teacher/user)
+router.post("/", authenticate, tenentsController.createTenant);
+router.get("/", authenticate, tenentsController.listMyTenants);
+router.get("/:id", authenticate, tenentsController.getTenantById);
+router.put("/:id", authenticate, tenentsController.updateTenant);
+router.patch("/:id", authenticate, tenentsController.updateTenant);
+router.delete("/:id", authenticate, tenentsController.deleteTenant);
+router.patch("/:id/enable", authenticate, tenentsController.enableTenant);
+router.patch("/:id/disable", authenticate, tenentsController.disableTenant);
+
+module.exports = router;
