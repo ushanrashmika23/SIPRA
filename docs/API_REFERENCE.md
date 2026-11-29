@@ -77,3 +77,19 @@ All `/api/classes` routes require `Authorization: Bearer <token>`, `X-Tenant-ID:
 | `PATCH` | `/api/classes/:id/deactivate` | Yes | Set `is_active: false` | `05-Deactivate-Class.bru` |
 | `PATCH` | `/api/classes/:id/activate` | Yes | Set `is_active: true` | `06-Activate-Class.bru` |
 | `DELETE` | `/api/classes/:id` | Yes | Delete class within `req.tenantId` | `07-Delete-Class.bru` |
+
+---
+
+## Students (`/api/students`)
+| Method | Endpoint | Auth | Description | Bruno Test |
+|---|---|---|---|---|
+| `POST` | `/api/students` | Bearer | Create `Student` profile for `userId` or `req.user.id` | `bruno/student/01-Add-Student.bru` |
+| `GET` | `/api/students` | Bearer | List students (`page`, `limit`, `search`, `classId`, optional `X-Tenant-ID`) | `02-List-Students.bru` |
+| `GET` | `/api/students/me` | Bearer | Get authenticated user's student profile | `03-Get-My-Student-Profile.bru` |
+| `GET` | `/api/students/:id` | Bearer | Get student profile by ID (with enrolled classes) | `04-Get-Student-By-Id.bru` |
+| `PUT` / `PATCH` | `/api/students/me` & `/:id` | Bearer | Update student profile fields | `05-Update-Student.bru` |
+| `DELETE` | `/api/students/:id` | Bearer | Delete student profile | `10-Delete-Student.bru` |
+| `POST` | `/api/students/:id/classes` | Bearer + Tenant | Assign student to one or multiple classes (`classId` / `classIds`) | `06-Assign-Student-To-Classes.bru` |
+| `PATCH` | `/api/students/:id/classes/:classId/deactivate` | Bearer + Tenant | Deactivate student enrollment in class | `07-Deactivate-Student-In-Class.bru` |
+| `PATCH` | `/api/students/:id/classes/:classId/activate` | Bearer + Tenant | Activate student enrollment in class | `08-Activate-Student-In-Class.bru` |
+| `DELETE` | `/api/students/:id/classes/:classId` | Bearer + Tenant | Remove student from class | `09-Remove-Student-From-Class.bru` |

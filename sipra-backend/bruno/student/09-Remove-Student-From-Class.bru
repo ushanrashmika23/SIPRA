@@ -1,0 +1,26 @@
+meta {
+  name: Remove Student From Class
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/api/students/{{studentId}}/classes/{{classId}}
+  body: none
+  auth: bearer
+}
+
+headers {
+  X-Tenant-ID: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+}

@@ -5,6 +5,12 @@ All notable changes to the SIPRA backend are logged here chronologically to main
 ---
 
 ## 2026-11-29
+### Student Management & Multi-Class Enrollment (`/api/students`)
+- Implemented `sipra-backend/controller/studentController.js` and `sipra-backend/routes/studentRotes.js`, mounted at `/api/students` in `server.js`.
+- Added Student CRUD (`addStudent`, `listStudents`, `getMyStudentProfile`, `getStudentById`, `updateMyStudentProfile`, `updateStudent`, `deleteStudent`) associated with `User`.
+- Added multi-class enrollment endpoints (`assignStudentToClasses`, `activateStudentInClass`, `deactivateStudentInClass`, `removeStudentFromClass`) protected by `authenticate` and `checkTenantAvailability`.
+- Added 10 Bruno test files in `sipra-backend/bruno/student/` and `studentId` env var in `Local.bru`.
+
 ### Graphify & Project Documentation
 - Installed/configured `graphify` at repository root (`e:\SIPRA\graphify-out\`) generating `graph.json`, `graph.html`, `GRAPH_REPORT.md`, and `manifest.json` (186 nodes, 444 edges, 11 communities).
 - Created structured documentation in `e:\SIPRA\docs\`:

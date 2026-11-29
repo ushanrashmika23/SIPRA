@@ -1,0 +1,46 @@
+meta {
+  name: Add Student
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/students
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "profileImage": "https://example.com/student.jpg",
+    "dateOfBirth": "2008-05-14",
+    "gender": "Male",
+    "school": "Royal College",
+    "grade": "Grade 12"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body?.data?.student?.id) {
+    bru.setEnvVar("studentId", body.data.student.id);
+  }
+}
+
+tests {
+  test("Status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Student profile created with user association", function() {
+    const student = res.getBody().data.student;
+    expect(student).to.be.an("object");
+    expect(student.user).to.be.an("object");
+    expect(student.school).to.equal("Royal College");
+  });
+}

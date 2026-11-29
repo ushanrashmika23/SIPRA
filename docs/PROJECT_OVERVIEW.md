@@ -42,12 +42,14 @@ SIPRA/
     │   ├── authController.js            # User auth, OTP, auto-login, password reset
     │   ├── teacherController.js         # Teacher profile CRUD (1:1 with User)
     │   ├── tenentsController.js         # Tenant CRUD, availability, enable/disable
-    │   └── classController.js           # Class CRUD, activate/deactivate (scoped to Tenant)
+    │   ├── classController.js           # Class CRUD, activate/deactivate (scoped to Tenant)
+    │   └── studentController.js         # Student CRUD & multi-class enrollment
     ├── routes/
     │   ├── authRoutes.js                # /api/auth
     │   ├── teacherRoutes.js             # /api/teachers
     │   ├── tenentRoutes.js              # /api/tenants
-    │   └── classRoutes.js               # /api/classes
+    │   ├── classRoutes.js               # /api/classes
+    │   └── studentRotes.js              # /api/students
     ├── middleware/
     │   ├── authMiddleware.js            # Bearer JWT verification + X-Tenant-ID capture
     │   └── tenantAvailabilityMiddleware.js # Active status + 14-day trial / billing check
