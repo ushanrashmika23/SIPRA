@@ -1,0 +1,56 @@
+# SIPRA Project Changelog
+
+All notable changes to the SIPRA backend are logged here chronologically to maintain consistency across sessions.
+
+---
+
+## 2026-11-29
+### Graphify & Project Documentation
+- Installed/configured `graphify` at repository root (`e:\SIPRA\graphify-out\`) generating `graph.json`, `graph.html`, `GRAPH_REPORT.md`, and `manifest.json` (186 nodes, 444 edges, 11 communities).
+- Created structured documentation in `e:\SIPRA\docs\`:
+  - `PROJECT_OVERVIEW.md`
+  - `DATABASE_SCHEMA.md`
+  - `API_REFERENCE.md`
+  - `CHANGELOG.md`
+
+### Class Management (`/api/classes`)
+- Implemented `sipra-backend/controller/classController.js` and `sipra-backend/routes/classRoutes.js`, mounted at `/api/classes` in `server.js`.
+- Protected all `/api/classes` routes with `authenticate`, `checkTenantAvailability`, and active `TenantMembership` verification.
+- Added endpoints: `POST /`, `GET /`, `GET /:id`, `PUT/PATCH /:id`, `PATCH /:id/activate`, `PATCH /:id/deactivate`, `DELETE /:id`.
+- Added 7 Bruno test files in `sipra-backend/bruno/class/` and `classId` env var in `Local.bru`.
+
+### Tenant Availability Middleware
+- Created `sipra-backend/middleware/tenantAvailabilityMiddleware.js` (`checkTenantAvailability`):
+  - Resolves tenant from `req.tenantId` / `X-Tenant-ID` / params.
+  - Verifies `status === "ACTIVE"` and either `isTrial && now < createdAt + 14 days` or `isSubscribed && now < nextPaymentDate`.
+
+---
+
+## 2026-11-28
+### Tenant Management Refinement
+- Removed duplicate `isActive` column from `Tenant` in `prisma/schema.prisma`, standardizing on `status` (`"ACTIVE"` / `"DISABLED"`).
+- Added `ReservedSubdomain` (`reserved_subdomains`) model and applied migration `20261128181430_remove_tenant_is_active_add_reserved_subdomains`.
+- Enforced single-tenant-per-teacher rule and reserved subdomain checks in `tenentsController.js`.
+
+### Tenant Management (`/api/tenants`)
+- Implemented `sipra-backend/controller/tenentsController.js` and `sipra-backend/routes/tenentRoutes.js`, mounted at `/api/tenants`.
+- Added availability check, CRUD, enable/disable endpoints, and 8 Bruno test files in `sipra-backend/bruno/tenant/`.
+
+### Teacher Management (`/api/teachers`)
+- Implemented `sipra-backend/controller/teacherController.js` and `sipra-backend/routes/teacherRoutes.js`, mounted at `/api/teachers`.
+- Added 1:1 `Teacher` registration, `/me` CRUD, public listing/lookup, and 6 Bruno test files in `sipra-backend/bruno/teacher/`.
+
+### Server Port & Express 5 Fix
+- Changed default `PORT` from `5000` (Windows `EACCES`) to `3000` in `server.js`, `.env.example`, and `Local.bru`.
+- Added explicit `(err)` handling in `app.listen(PORT, (err) => ...)` so bind failures exit with code `1`.
+
+---
+
+## 2026-11-27
+### Auth System, Strategy Pattern & ResponseEntity
+- Fixed multi-line `@relation(...)` syntax errors in `prisma/schema.prisma` and switched generator to `prisma-client-js` for CommonJS.
+- Implemented `util/responseEntity.js` (`{ status, message, data }`) across all controllers, middlewares, and `server.js`.
+- Implemented `middleware/authMiddleware.js` (`authenticate` + `X-Tenant-ID` capture + `sanitizeUser`).
+- Implemented Notification Strategy pattern in `util/notification/` (`EmailNotificationStrategy` via Google SMTP, `WhatsAppNotificationStrategy` via WhatsApp Cloud API, default channel `"whatsapp"`).
+- Implemented `util/phone.js` (E.164 country-code validation), `util/token.js`, `util/otp.js`, and `util/prisma.js`.
+- Implemented `controller/authController.js` & `routes/authRoutes.js` (register, login, passwordless `login-otp`, send/verify OTP, verify phone/email, auto-login, refresh token, forgot/reset/change password, me, logout) + 16 Bruno test files in `sipra-backend/bruno/auth/`.

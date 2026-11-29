@@ -1,0 +1,366 @@
+{
+  "communities": {
+    "0": [
+      "ref_bcrypt",
+      "ref_cors",
+      "ref_dot_env",
+      "ref_dotenv",
+      "ref_jsonwebtoken",
+      "ref_mariadb",
+      "ref_nodemailer",
+      "ref_prisma",
+      "ref_prisma_adapter_mariadb",
+      "ref_prisma_client",
+      "sipra_backend_package",
+      "sipra_backend_package_author",
+      "sipra_backend_package_dependencies",
+      "sipra_backend_package_dependencies_bcrypt",
+      "sipra_backend_package_dependencies_cors",
+      "sipra_backend_package_dependencies_dot_env",
+      "sipra_backend_package_dependencies_jsonwebtoken",
+      "sipra_backend_package_dependencies_mariadb",
+      "sipra_backend_package_dependencies_nodemailer",
+      "sipra_backend_package_dependencies_prisma_adapter_mariadb",
+      "sipra_backend_package_dependencies_prisma_client",
+      "sipra_backend_package_description",
+      "sipra_backend_package_devdependencies",
+      "sipra_backend_package_devdependencies_prisma",
+      "sipra_backend_package_license",
+      "sipra_backend_package_main",
+      "sipra_backend_package_name",
+      "sipra_backend_package_scripts",
+      "sipra_backend_package_scripts_dev",
+      "sipra_backend_package_scripts_start",
+      "sipra_backend_package_scripts_test",
+      "sipra_backend_package_type",
+      "sipra_backend_package_version",
+      "sipra_backend_prisma7_config"
+    ],
+    "1": [
+      "ref_crypto",
+      "sipra_backend_controller_authcontroller",
+      "sipra_backend_controller_authcontroller_autologin",
+      "sipra_backend_controller_authcontroller_bcrypt",
+      "sipra_backend_controller_authcontroller_bcrypt_rounds",
+      "sipra_backend_controller_authcontroller_dispatchotp",
+      "sipra_backend_controller_authcontroller_finduserbyidentifier",
+      "sipra_backend_controller_authcontroller_issuesessiontokens",
+      "sipra_backend_controller_authcontroller_login",
+      "sipra_backend_controller_authcontroller_loginwithotp",
+      "sipra_backend_controller_authcontroller_otp_expiry_minutes",
+      "sipra_backend_controller_authcontroller_refreshtoken",
+      "sipra_backend_controller_authcontroller_resetpassword",
+      "sipra_backend_controller_authcontroller_verifyemail",
+      "sipra_backend_controller_authcontroller_verifyotp",
+      "sipra_backend_controller_authcontroller_verifyphone",
+      "sipra_backend_controller_authcontroller_verifyuserotp",
+      "sipra_backend_middleware_authmiddleware_sanitizeuser",
+      "sipra_backend_util_otp",
+      "sipra_backend_util_otp_crypto",
+      "sipra_backend_util_otp_generateotp",
+      "sipra_backend_util_otp_getotpexpiry",
+      "sipra_backend_util_phone",
+      "sipra_backend_util_phone_normalizeandvalidatephone",
+      "sipra_backend_util_responseentity_responseentity_unauthorized",
+      "sipra_backend_util_token",
+      "sipra_backend_util_token_crypto",
+      "sipra_backend_util_token_generateaccesstoken",
+      "sipra_backend_util_token_generaterefreshtoken",
+      "sipra_backend_util_token_hashtoken",
+      "sipra_backend_util_token_jwt",
+      "sipra_backend_util_token_verifyaccesstoken",
+      "sipra_backend_util_token_verifyrefreshtoken"
+    ],
+    "2": [
+      "sipra_backend_controller_authcontroller_register",
+      "sipra_backend_controller_classcontroller_createclass",
+      "sipra_backend_controller_tenentscontroller",
+      "sipra_backend_controller_tenentscontroller_checkavailability",
+      "sipra_backend_controller_tenentscontroller_createtenant",
+      "sipra_backend_controller_tenentscontroller_deletetenant",
+      "sipra_backend_controller_tenentscontroller_disabletenant",
+      "sipra_backend_controller_tenentscontroller_enabletenant",
+      "sipra_backend_controller_tenentscontroller_findauthorizedtenant",
+      "sipra_backend_controller_tenentscontroller_findreservedsubdomain",
+      "sipra_backend_controller_tenentscontroller_gettenantbyid",
+      "sipra_backend_controller_tenentscontroller_normalizesubdomain",
+      "sipra_backend_controller_tenentscontroller_requireteacherprofile",
+      "sipra_backend_controller_tenentscontroller_settenantstatus",
+      "sipra_backend_controller_tenentscontroller_tenant_include",
+      "sipra_backend_controller_tenentscontroller_updatetenant",
+      "sipra_backend_util_responseentity_responseentity",
+      "sipra_backend_util_responseentity_responseentity_badrequest",
+      "sipra_backend_util_responseentity_responseentity_conflict",
+      "sipra_backend_util_responseentity_responseentity_constructor",
+      "sipra_backend_util_responseentity_responseentity_created",
+      "sipra_backend_util_responseentity_responseentity_forbidden",
+      "sipra_backend_util_responseentity_responseentity_send"
+    ],
+    "3": [
+      "ref_express",
+      "sipra_backend_middleware_authmiddleware",
+      "sipra_backend_middleware_authmiddleware_authenticate",
+      "sipra_backend_package_dependencies_express",
+      "sipra_backend_routes_authroutes",
+      "sipra_backend_routes_authroutes_express",
+      "sipra_backend_routes_authroutes_router",
+      "sipra_backend_routes_classroutes",
+      "sipra_backend_routes_classroutes_express",
+      "sipra_backend_routes_classroutes_router",
+      "sipra_backend_routes_teacherroutes",
+      "sipra_backend_routes_teacherroutes_express",
+      "sipra_backend_routes_teacherroutes_router",
+      "sipra_backend_routes_tenentroutes",
+      "sipra_backend_routes_tenentroutes_express",
+      "sipra_backend_routes_tenentroutes_router",
+      "sipra_backend_server",
+      "sipra_backend_server_app",
+      "sipra_backend_server_cors",
+      "sipra_backend_server_express",
+      "sipra_backend_server_port"
+    ],
+    "4": [
+      "sipra_backend_util_notification_emailnotificationstrategy",
+      "sipra_backend_util_notification_emailnotificationstrategy_emailnotificationstrategy",
+      "sipra_backend_util_notification_emailnotificationstrategy_emailnotificationstrategy_constructor",
+      "sipra_backend_util_notification_emailnotificationstrategy_emailnotificationstrategy_send",
+      "sipra_backend_util_notification_emailnotificationstrategy_nodemailer",
+      "sipra_backend_util_notification_notificationcontext",
+      "sipra_backend_util_notification_notificationcontext_notificationcontext",
+      "sipra_backend_util_notification_notificationcontext_notificationcontext_constructor",
+      "sipra_backend_util_notification_notificationcontext_notificationcontext_forchannel",
+      "sipra_backend_util_notification_notificationcontext_notificationcontext_send",
+      "sipra_backend_util_notification_notificationcontext_notificationcontext_setstrategy",
+      "sipra_backend_util_notification_notificationcontext_strategies",
+      "sipra_backend_util_notification_notificationstrategy",
+      "sipra_backend_util_notification_notificationstrategy_notificationstrategy",
+      "sipra_backend_util_notification_notificationstrategy_notificationstrategy_send",
+      "sipra_backend_util_notification_whatsappnotificationstrategy",
+      "sipra_backend_util_notification_whatsappnotificationstrategy_whatsappnotificationstrategy",
+      "sipra_backend_util_notification_whatsappnotificationstrategy_whatsappnotificationstrategy_constructor",
+      "sipra_backend_util_notification_whatsappnotificationstrategy_whatsappnotificationstrategy_normalizephone",
+      "sipra_backend_util_notification_whatsappnotificationstrategy_whatsappnotificationstrategy_send"
+    ],
+    "5": [
+      "e_sipra_sipra_backend_generated_prisma_index_prismaclient",
+      "express",
+      "sipra_backend_controller_classcontroller",
+      "sipra_backend_controller_classcontroller_activateclass",
+      "sipra_backend_controller_classcontroller_deactivateclass",
+      "sipra_backend_controller_classcontroller_deleteclass",
+      "sipra_backend_controller_classcontroller_ensuretenantmembership",
+      "sipra_backend_controller_classcontroller_findtenantclassorthrow",
+      "sipra_backend_controller_classcontroller_getallclasses",
+      "sipra_backend_controller_classcontroller_getclassbyid",
+      "sipra_backend_controller_classcontroller_setclassactivestate",
+      "sipra_backend_controller_classcontroller_updateclass",
+      "sipra_backend_generated_prisma_index",
+      "sipra_backend_middleware_tenantavailabilitymiddleware",
+      "sipra_backend_util_prisma",
+      "sipra_backend_util_prisma_adapter",
+      "sipra_backend_util_prisma_prisma",
+      "sipra_backend_util_prisma_prismamariadb",
+      "sipra_backend_util_responseentity"
+    ],
+    "6": [
+      "sipra_backend_controller_authcontroller_changepassword",
+      "sipra_backend_controller_authcontroller_forgotpassword",
+      "sipra_backend_controller_authcontroller_getme",
+      "sipra_backend_controller_authcontroller_logout",
+      "sipra_backend_controller_authcontroller_sendotp",
+      "sipra_backend_controller_teachercontroller",
+      "sipra_backend_controller_teachercontroller_deletemyteacherprofile",
+      "sipra_backend_controller_teachercontroller_getmyteacherprofile",
+      "sipra_backend_controller_teachercontroller_getteacherbyid",
+      "sipra_backend_controller_teachercontroller_listteachers",
+      "sipra_backend_controller_teachercontroller_pickteacherfields",
+      "sipra_backend_controller_teachercontroller_registerteacher",
+      "sipra_backend_controller_teachercontroller_safe_user_select",
+      "sipra_backend_controller_teachercontroller_updatemyteacherprofile",
+      "sipra_backend_controller_tenentscontroller_listmytenants",
+      "sipra_backend_middleware_tenantavailabilitymiddleware_checktenantavailability",
+      "sipra_backend_util_responseentity_responseentity_notfound",
+      "sipra_backend_util_responseentity_responseentity_ok",
+      "sipra_backend_util_responseentity_responseentity_servererror"
+    ],
+    "7": [
+      "sipra_backend_prisma_migrations_20261127160734_init_migration",
+      "sipra_backend_prisma_migrations_20261127160734_init_migration_membership_permissions",
+      "sipra_backend_prisma_migrations_20261127160734_init_migration_permissions",
+      "sipra_backend_prisma_migrations_20261127160734_init_migration_roles",
+      "sipra_backend_prisma_migrations_20261127160734_init_migration_staff",
+      "sipra_backend_prisma_migrations_20261127160734_init_migration_students",
+      "sipra_backend_prisma_migrations_20261127160734_init_migration_teachers",
+      "sipra_backend_prisma_migrations_20261127160734_init_migration_tenant_memberships",
+      "sipra_backend_prisma_migrations_20261127160734_init_migration_tenants",
+      "sipra_backend_prisma_migrations_20261127160734_init_migration_users",
+      "sipra_backend_prisma_migrations_20261128191247_tenant_class_and_class_student_added_migration",
+      "sipra_backend_prisma_migrations_20261128191247_tenant_class_and_class_student_added_migration_class_students",
+      "sipra_backend_prisma_migrations_20261128191247_tenant_class_and_class_student_added_migration_classes"
+    ],
+    "8": [
+      "sipra_backend_prisma_migrations_20261128181430_remove_tenant_is_active_add_reserved_subdomains_migration",
+      "sipra_backend_prisma_migrations_20261128181430_remove_tenant_is_active_add_reserved_subdomains_migration_reserved_subdomains"
+    ],
+    "9": [
+      "sipra_backend_prisma_migrations_20261127161356_migration"
+    ],
+    "10": [
+      "sipra_backend_prisma_migrations_20261127181610_migration"
+    ]
+  },
+  "cohesion": {
+    "0": 0.0748663101604278,
+    "1": 0.13825757575757575,
+    "2": 0.22134387351778656,
+    "3": 0.16666666666666666,
+    "4": 0.14736842105263157,
+    "5": 0.1871345029239766,
+    "6": 0.22807017543859648,
+    "7": 0.28205128205128205,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0
+  },
+  "gods": [
+    {
+      "id": "sipra_backend_util_responseentity_responseentity",
+      "label": "ResponseEntity",
+      "degree": 18
+    },
+    {
+      "id": "sipra_backend_controller_authcontroller_verifyotp",
+      "label": "verifyOtp()",
+      "degree": 11
+    },
+    {
+      "id": "sipra_backend_controller_authcontroller_issuesessiontokens",
+      "label": "issueSessionTokens()",
+      "degree": 9
+    },
+    {
+      "id": "sipra_backend_controller_authcontroller_login",
+      "label": "login()",
+      "degree": 9
+    },
+    {
+      "id": "sipra_backend_controller_authcontroller_loginwithotp",
+      "label": "loginWithOtp()",
+      "degree": 9
+    },
+    {
+      "id": "sipra_backend_controller_authcontroller_autologin",
+      "label": "autoLogin()",
+      "degree": 9
+    },
+    {
+      "id": "sipra_backend_controller_authcontroller_finduserbyidentifier",
+      "label": "findUserByIdentifier()",
+      "degree": 8
+    },
+    {
+      "id": "sipra_backend_controller_authcontroller_register",
+      "label": "register()",
+      "degree": 8
+    },
+    {
+      "id": "sipra_backend_controller_tenentscontroller_createtenant",
+      "label": "createTenant()",
+      "degree": 8
+    },
+    {
+      "id": "sipra_backend_controller_tenentscontroller_updatetenant",
+      "label": "updateTenant()",
+      "degree": 8
+    }
+  ],
+  "surprises": [
+    {
+      "source": "register()",
+      "target": "sanitizeUser()",
+      "source_files": [
+        "sipra-backend/controller/authController.js",
+        "sipra-backend/middleware/authMiddleware.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "register()",
+      "target": "normalizeAndValidatePhone()",
+      "source_files": [
+        "sipra-backend/controller/authController.js",
+        "sipra-backend/util/phone.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "authenticate()",
+      "target": "verifyAccessToken()",
+      "source_files": [
+        "sipra-backend/middleware/authMiddleware.js",
+        "sipra-backend/util/token.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "findUserByIdentifier()",
+      "target": "normalizeAndValidatePhone()",
+      "source_files": [
+        "sipra-backend/controller/authController.js",
+        "sipra-backend/util/phone.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "issueSessionTokens()",
+      "target": "generateAccessToken()",
+      "source_files": [
+        "sipra-backend/controller/authController.js",
+        "sipra-backend/util/token.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `ResponseEntity` connect `Community 2` to `Community 1`, `Community 3`, `Community 5`, `Community 6`?",
+      "why": "High betweenness centrality (0.086) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 0` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.0748663101604278 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `bcrypt` connect `Community 0` to `Community 1`?",
+      "why": "High betweenness centrality (0.078) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 1` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.13825757575757575 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `express` connect `Community 3` to `Community 0`?",
+      "why": "High betweenness centrality (0.070) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 4` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.14736842105263157 - nodes in this community are weakly interconnected."
+    }
+  ]
+}
