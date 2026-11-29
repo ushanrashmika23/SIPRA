@@ -1,0 +1,37 @@
+meta {
+  name: Update Class
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/classes/{{classId}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  X-Tenant-ID: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "2027 A/L Combined Mathematics - Batch A",
+    "description": "Updated theory and paper discussion class"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Class updated", function() {
+    expect(res.getBody().data.class.name).to.equal("2027 A/L Combined Mathematics - Batch A");
+  });
+}

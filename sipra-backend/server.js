@@ -4,6 +4,7 @@ const cors = require("cors");
 const authRoutes = require("./routes/authRoutes");
 const teacherRoutes = require("./routes/teacherRoutes");
 const tenentRoutes = require("./routes/tenentRoutes");
+const classRoutes = require("./routes/classRoutes");
 const ResponseEntity = require("./util/responseEntity");
 
 const app = express();
@@ -21,6 +22,7 @@ app.get("/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/teachers", teacherRoutes);
 app.use("/api/tenants", tenentRoutes);
+app.use("/api/classes", classRoutes);
 
 app.use((_req, res) => {
   return ResponseEntity.notFound(res, "Route not found");
