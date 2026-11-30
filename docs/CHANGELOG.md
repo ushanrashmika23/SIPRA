@@ -5,6 +5,10 @@ All notable changes to the SIPRA backend are logged here chronologically to main
 ---
 
 ## 2026-11-29
+### Tenant Subdomain Header Resolution
+- Updated `middleware/tenantAvailabilityMiddleware.js` and `middleware/authMiddleware.js` to resolve tenants via `X-Tenant-Subdomain` header (`prisma.tenant.findUnique({ where: { subdomain } })`) instead of `X-Tenant-ID`.
+- Updated `bruno/class/*.bru`, `bruno/student/*.bru`, `bruno/tenant/02-Create-Tenant.bru`, and `bruno/environments/Local.bru` to use `X-Tenant-Subdomain`.
+
 ### Student Management & Multi-Class Enrollment (`/api/students`)
 - Implemented `sipra-backend/controller/studentController.js` and `sipra-backend/routes/studentRotes.js`, mounted at `/api/students` in `server.js`.
 - Added Student CRUD (`addStudent`, `listStudents`, `getMyStudentProfile`, `getStudentById`, `updateMyStudentProfile`, `updateStudent`, `deleteStudent`) associated with `User`.

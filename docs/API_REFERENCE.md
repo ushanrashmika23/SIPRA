@@ -66,7 +66,7 @@ All responses use `ResponseEntity` format:
 ---
 
 ## Classes (`/api/classes`)
-All `/api/classes` routes require `Authorization: Bearer <token>`, `X-Tenant-ID: <tenantId>`, `checkTenantAvailability` (active + within 14-day trial or before `nextPaymentDate`), and active `TenantMembership`.
+All `/api/classes` routes require `Authorization: Bearer <token>`, `X-Tenant-Subdomain: <subdomain>`, `checkTenantAvailability` (active + within 14-day trial or before `nextPaymentDate`), and active `TenantMembership`.
 
 | Method | Endpoint | Auth + Tenant | Description | Bruno Test |
 |---|---|---|---|---|

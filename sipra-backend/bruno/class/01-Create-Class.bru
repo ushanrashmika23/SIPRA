@@ -11,19 +11,24 @@ post {
 }
 
 headers {
-  X-Tenant-ID: {{tenantId}}
+  X-Tenant-Subdomain: {{tenantSubdomain}}
 }
 
 auth:bearer {
-  token: {{accessToken}}
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NzUzYzY5Yi1jNzNlLTQ2YzQtYTM4MC00MGMwM2I3NTk5MmMiLCJwaG9uZSI6Iis5NDcxOTk0OTYzOSIsImVtYWlsIjoidXNoYW5yYXNobWlrYTIzQGdtYWlsLmNvbSIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTU5NjgyNTQsImV4cCI6MTc5NTk2OTE1NH0.yef0mhVph9rG41IVi0dARuFY3FZfXNP2apvXX_vpqDs
 }
 
 body:json {
   {
-    "name": "2027 A/L Combined Mathematics",
+    "name": "Grade 6",
     "description": "Theory and revision class for 2027 A/L students",
     "is_active": true
   }
+}
+
+vars:pre-request {
+  tenantId: 0d02b414-bad3-4936-ba36-c4e15b3ebda1
+  tenantSubdomain: ushan
 }
 
 script:post-response {
@@ -38,7 +43,7 @@ tests {
     expect(res.getStatus()).to.equal(201);
     expect(res.getBody().status).to.equal(res.getStatus());
   });
-
+  
   test("Class created under tenant", function() {
     const cls = res.getBody().data.class;
     expect(cls).to.be.an("object");

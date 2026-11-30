@@ -11,7 +11,7 @@ get {
 }
 
 auth:bearer {
-  token: {{accessToken}}
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NzUzYzY5Yi1jNzNlLTQ2YzQtYTM4MC00MGMwM2I3NTk5MmMiLCJwaG9uZSI6Iis5NDcxOTk0OTYzOSIsImVtYWlsIjoidXNoYW5yYXNobWlrYTIzQGdtYWlsLmNvbSIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTU5NjgyNTQsImV4cCI6MTc5NTk2OTE1NH0.yef0mhVph9rG41IVi0dARuFY3FZfXNP2apvXX_vpqDs
 }
 
 tests {
@@ -19,7 +19,7 @@ tests {
     expect(res.getStatus()).to.equal(200);
     expect(res.getBody().status).to.equal(res.getStatus());
   });
-
+  
   test("Returns teacher profile", function() {
     const body = res.getBody();
     expect(body.data.teacher).to.be.an("object");

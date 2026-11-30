@@ -5,26 +5,29 @@ const TRIAL_DURATION_DAYS = 14;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /**
- * Express middleware that verifies the target tenant (from X-Tenant-ID, req.tenantId, or route params)
+ * Express middleware that verifies the target tenant (resolved via X-Tenant-Subdomain header)
  * exists, is ACTIVE, and is either within its 14-day trial period (createdAt + 14 days)
  * or has an active subscription before nextPaymentDate.
  */
 async function checkTenantAvailability(req, res, next) {
   try {
-    const headerTenantId =
-      typeof req.headers["x-tenant-id"] === "string" && req.headers["x-tenant-id"].trim()
-        ? req.headers["x-tenant-id"].trim()
+    const headerSubdomain =
+      typeof req.headers["x-tenant-subdomain"] === "string" &&
+      req.headers["x-tenant-subdomain"].trim()
+        ? req.headers["x-tenant-subdomain"].trim().toLowerCase()
         : null;
 
-    const tenantId =
-      req.tenantId || headerTenantId || req.params?.tenantId || req.params?.id || null;
+    const rawSubdomain =
+      headerSubdomain ||
+      req.tenantSubdomain ||
+      (req.params?.subdomain ? String(req.params.subdomain).trim().toLowerCase() : null);
 
-    if (!tenantId) {
-      return ResponseEntity.badRequest(res, "X-Tenant-ID header is required");
+    if (!rawSubdomain) {
+      return ResponseEntity.badRequest(res, "X-Tenant-Subdomain header is required");
     }
 
     const tenant = await prisma.tenant.findUnique({
-      where: { id: tenantId },
+      where: { subdomain: rawSubdomain },
     });
 
     if (!tenant) {
@@ -60,6 +63,7 @@ async function checkTenantAvailability(req, res, next) {
     }
 
     req.tenantId = tenant.id;
+    req.tenantSubdomain = tenant.subdomain;
     req.tenant = tenant;
     req.tenantAccess = {
       inTrialPeriod,

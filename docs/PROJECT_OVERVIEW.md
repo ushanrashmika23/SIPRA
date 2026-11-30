@@ -85,8 +85,8 @@ SIPRA/
    - Default OTP/notification channel is `"whatsapp"`.
    - Use `NotificationContext.forChannel(channel)` (`"whatsapp"` or `"email"`). Both strategies gracefully simulate delivery in local dev if credentials are unset.
 4. **Authentication & Tenant Context**:
-   - `authenticate` (`middleware/authMiddleware.js`) verifies `Authorization: Bearer <accessToken>`, attaches sanitized `req.user`, and captures `X-Tenant-ID` into `req.tenantId`.
-   - `checkTenantAvailability` (`middleware/tenantAvailabilityMiddleware.js`) verifies the tenant exists, `status === "ACTIVE"`, and either `isTrial && now < createdAt + 14 days` or `isSubscribed && now < nextPaymentDate`.
+   - `authenticate` (`middleware/authMiddleware.js`) verifies `Authorization: Bearer <accessToken>`, attaches sanitized `req.user`, and captures `X-Tenant-Subdomain` into `req.tenantSubdomain`.
+   - `checkTenantAvailability` (`middleware/tenantAvailabilityMiddleware.js`) resolves the tenant by `X-Tenant-Subdomain` (setting `req.tenantId`, `req.tenantSubdomain`, and `req.tenant`), verifies `status === "ACTIVE"`, and checks `isTrial && now < createdAt + 14 days` or `isSubscribed && now < nextPaymentDate`.
 5. **Windows Port Binding**:
    - Default `PORT` is `3000` (port `5000` is reserved on Windows Hyper-V/WinNAT and throws `EACCES`).
 6. **Agent Consistency Workflow**:

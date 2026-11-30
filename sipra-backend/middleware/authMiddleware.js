@@ -38,8 +38,11 @@ async function authenticate(req, res, next) {
       return ResponseEntity.unauthorized(res, "User associated with token no longer exists");
     }
 
-    const rawTenantId = req.headers["x-tenant-id"];
-    req.tenantId = typeof rawTenantId === "string" && rawTenantId.trim() ? rawTenantId.trim() : null;
+    const rawSubdomain = req.headers["x-tenant-subdomain"];
+    req.tenantSubdomain =
+      typeof rawSubdomain === "string" && rawSubdomain.trim()
+        ? rawSubdomain.trim().toLowerCase()
+        : null;
     req.user = sanitizeUser(user);
 
     return next();
