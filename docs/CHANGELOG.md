@@ -4,6 +4,16 @@ All notable changes to the SIPRA backend are logged here chronologically to main
 
 ---
 
+## 2026-11-30
+### Tenant JSON Config File (`configPath`)
+- Added `configPath` (`config_path`) column to `Tenant` in `prisma/schema.prisma` (migration `add_tenant_config_path`).
+- Created `sipra-backend/util/tenantConfigStorage.js` to store, read, update, and delete per-tenant JSON config files in `sipra-backend/configs/tenants/<tenantId>.json` (holding `uiLayout` and `packageInfo`).
+- Updated `createTenant` in `controller/tenentsController.js` to generate the JSON config file on registration, and `deleteTenant` to remove it.
+- Added `GET /api/tenants/:id/config` and `PUT/PATCH /api/tenants/:id/config` in `tenentsController.js` and `tenentRoutes.js`.
+- Added Bruno tests `09-Get-Tenant-Config.bru` and `10-Update-Tenant-Config.bru`.
+
+---
+
 ## 2026-11-29
 ### Tenant Subdomain Header Resolution
 - Updated `middleware/tenantAvailabilityMiddleware.js` and `middleware/authMiddleware.js` to resolve tenants via `X-Tenant-Subdomain` header (`prisma.tenant.findUnique({ where: { subdomain } })`) instead of `X-Tenant-ID`.

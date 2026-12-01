@@ -61,7 +61,9 @@ All responses use `ResponseEntity` format:
 | `PUT` / `PATCH` | `/api/tenants/:id` | Bearer | Update tenant fields (checks reserved/duplicate subdomain) | `05-Update-Tenant.bru` |
 | `PATCH` | `/api/tenants/:id/disable` | Bearer | Set `status: "DISABLED"` | `06-Disable-Tenant.bru` |
 | `PATCH` | `/api/tenants/:id/enable` | Bearer | Set `status: "ACTIVE"` | `07-Enable-Tenant.bru` |
-| `DELETE` | `/api/tenants/:id` | Bearer | Delete tenant | `08-Delete-Tenant.bru` |
+| `DELETE` | `/api/tenants/:id` | Bearer | Delete tenant and its JSON config file | `08-Delete-Tenant.bru` |
+| `GET` | `/api/tenants/:id/config` | Bearer | Read tenant JSON config (`uiLayout`, `packageInfo`) | `09-Get-Tenant-Config.bru` |
+| `PUT` / `PATCH` | `/api/tenants/:id/config` | Bearer | Update tenant JSON config file on server | `10-Update-Tenant-Config.bru` |
 
 ---
 

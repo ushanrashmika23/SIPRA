@@ -1,0 +1,29 @@
+meta {
+  name: Get Tenant Config
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/tenants/{{tenantId}}/config
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Returns configPath and config object", function() {
+    const data = res.getBody().data;
+    expect(data.configPath).to.be.a("string");
+    expect(data.config.uiLayout).to.be.an("object");
+    expect(data.config.packageInfo).to.be.an("object");
+  });
+}

@@ -1,0 +1,46 @@
+meta {
+  name: Update Tenant Config
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{baseUrl}}/api/tenants/{{tenantId}}/config
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "uiLayout": {
+      "theme": "dark",
+      "primaryColor": "#0ea5e9",
+      "layout": "topbar"
+    },
+    "packageInfo": {
+      "planName": "PRO",
+      "features": ["custom_domain", "analytics"],
+      "limits": {
+        "maxClasses": 25,
+        "maxStudents": 1000
+      }
+    }
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Config updated", function() {
+    const cfg = res.getBody().data.config;
+    expect(cfg.uiLayout.theme).to.equal("dark");
+    expect(cfg.packageInfo.planName).to.equal("PRO");
+  });
+}

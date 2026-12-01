@@ -47,6 +47,7 @@ Relations: `teacher` (`Teacher?`), `student` (`Student?`), `staff` (`Staff?`), `
 | `isSubscribed` | `Boolean` | `@default(false) @map("is_subscribed")` | Paid subscription flag |
 | `nextPaymentDate` | `DateTime?` | `@map("next_payment_date")` | Next billing date |
 | `subject` | `String?` | `@db.VarChar(100)` | Subject focus |
+| `configPath` | `String?` | `@map("config_path") @db.VarChar(255)` | Relative path to server JSON config file (`configs/tenants/<id>.json`) |
 
 Relations: `memberships` (`TenantMembership[]`), `classes` (`Class[]`).
 Note: `isActive` was removed in favor of `status`. One teacher can create only one tenant.

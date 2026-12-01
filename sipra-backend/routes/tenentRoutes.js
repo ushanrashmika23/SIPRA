@@ -16,5 +16,8 @@ router.patch("/:id", authenticate, tenentsController.updateTenant);
 router.delete("/:id", authenticate, tenentsController.deleteTenant);
 router.patch("/:id/enable", authenticate, tenentsController.enableTenant);
 router.patch("/:id/disable", authenticate, tenentsController.disableTenant);
+router.get("/:id/config", authenticate, tenentsController.getTenantConfig);
+router.put("/:id/config", authenticate, tenentsController.updateTenantConfig);
+router.patch("/:id/config", authenticate, tenentsController.updateTenantConfig);
 
 module.exports = router;

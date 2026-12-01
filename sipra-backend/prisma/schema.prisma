@@ -109,7 +109,8 @@ model Tenant {
   isSubscribed    Boolean   @default(false) @map("is_subscribed")
   nextPaymentDate DateTime? @map("next_payment_date")
 
-  subject  String? @db.VarChar(100)
+  subject    String? @db.VarChar(100)
+  configPath String? @map("config_path") @db.VarChar(255)
 
   memberships TenantMembership[]
   classes     Class[]

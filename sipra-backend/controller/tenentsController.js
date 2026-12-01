@@ -1,5 +1,11 @@
 const prisma = require("../util/prisma");
 const ResponseEntity = require("../util/responseEntity");
+const {
+    buildDefaultTenantConfig,
+    writeTenantConfig,
+    readTenantConfig,
+    deleteTenantConfig,
+} = require("../util/tenantConfigStorage");
 
 const SUBDOMAIN_REGEX = /^[a-z0-9](?:[a-z0-9-]{1,98}[a-z0-9])?$/;
 
@@ -220,6 +226,12 @@ async function createTenant(req, res) {
                 },
             });
 
+            const configPath = `configs/tenants/${created.id}.json`;
+            await tx.tenant.update({
+                where: { id: created.id },
+                data: { configPath },
+            });
+
             await tx.tenantMembership.create({
                 data: {
                     userId: req.user.id,
@@ -235,7 +247,13 @@ async function createTenant(req, res) {
             });
         });
 
-        return ResponseEntity.created(res, "Tenant created successfully", { tenant });
+        const initialConfig = buildDefaultTenantConfig(tenant, req.body || {});
+        await writeTenantConfig(tenant.configPath, initialConfig);
+
+        return ResponseEntity.created(res, "Tenant created successfully", {
+            tenant,
+            config: initialConfig,
+        });
     } catch (error) {
         return ResponseEntity.send(
             res,
@@ -397,6 +415,7 @@ async function deleteTenant(req, res) {
         await prisma.tenant.delete({
             where: { id: existing.id },
         });
+        await deleteTenantConfig(existing.configPath);
 
         return ResponseEntity.ok(res, "Tenant deleted successfully");
     } catch (error) {
@@ -447,6 +466,91 @@ async function disableTenant(req, res) {
     return setTenantStatus(req, res, "DISABLED");
 }
 
+/**
+ * GET /api/tenants/:id/config
+ * Reads the tenant's JSON config file (custom UI layout & package info).
+ */
+async function getTenantConfig(req, res) {
+    try {
+        const existing = await findAuthorizedTenant(req.params.id, req.user.id);
+        const config = await readTenantConfig(existing.configPath);
+
+        return ResponseEntity.ok(res, "Tenant config fetched successfully", {
+            configPath: existing.configPath,
+            config,
+        });
+    } catch (error) {
+        return ResponseEntity.send(
+            res,
+            error.statusCode || 500,
+            error.message || "Failed to fetch tenant config"
+        );
+    }
+}
+
+/**
+ * PUT / PATCH /api/tenants/:id/config
+ * Updates the tenant's JSON config file (uiLayout, packageInfo, or custom fields).
+ */
+async function updateTenantConfig(req, res) {
+    try {
+        const existing = await findAuthorizedTenant(req.params.id, req.user.id);
+        const body = req.body || {};
+
+        if (Object.keys(body).length === 0) {
+            return ResponseEntity.badRequest(res, "Config update payload cannot be empty");
+        }
+
+        let currentConfig;
+        try {
+            currentConfig = await readTenantConfig(existing.configPath);
+        } catch (err) {
+            if (err.statusCode === 404) {
+                currentConfig = buildDefaultTenantConfig(existing);
+            } else {
+                throw err;
+            }
+        }
+
+        const configPath = existing.configPath || `configs/tenants/${existing.id}.json`;
+        if (!existing.configPath) {
+            await prisma.tenant.update({
+                where: { id: existing.id },
+                data: { configPath },
+            });
+        }
+
+        const updatedConfig = {
+            ...currentConfig,
+            ...body,
+            tenantId: existing.id,
+            subdomain: existing.subdomain,
+            uiLayout:
+                body.uiLayout && typeof body.uiLayout === "object"
+                    ? { ...(currentConfig.uiLayout || {}), ...body.uiLayout }
+                    : currentConfig.uiLayout,
+            packageInfo:
+                body.packageInfo && typeof body.packageInfo === "object"
+                    ? { ...(currentConfig.packageInfo || {}), ...body.packageInfo }
+                    : currentConfig.packageInfo,
+            updatedAt: new Date().toISOString(),
+        };
+
+        await writeTenantConfig(configPath, updatedConfig);
+
+        return ResponseEntity.ok(res, "Tenant config updated successfully", {
+            configPath,
+            config: updatedConfig,
+        });
+    } catch (error) {
+        return ResponseEntity.send(
+            res,
+            error.statusCode || 500,
+            error.message || "Failed to update tenant config"
+        );
+    }
+}
+
 module.exports = {
     checkAvailability,
     createTenant,
@@ -456,4 +560,6 @@ module.exports = {
     deleteTenant,
     enableTenant,
     disableTenant,
+    getTenantConfig,
+    updateTenantConfig,
 };
