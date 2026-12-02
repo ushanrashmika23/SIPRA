@@ -1,23 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { extractSubdomain } from "@/lib/subdomain";
 
 export function proxy(request: NextRequest) {
   const hostname =
     request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
 
-  const rootDomain = "sipra.lk";
-  const normalizedHost = hostname.split(":")[0].toLowerCase();
-
-  let subdomain: string | null = null;
-
-  if (
-    normalizedHost !== rootDomain &&
-    normalizedHost !== `www.${rootDomain}` &&
-    normalizedHost.endsWith(`.${rootDomain}`)
-  ) {
-    subdomain = normalizedHost.slice(0, -`.${rootDomain}`.length);
-  } else if (normalizedHost !== "localhost" && normalizedHost.endsWith(".localhost")) {
-    subdomain = normalizedHost.slice(0, -".localhost".length);
-  }
+  const subdomain = extractSubdomain(hostname);
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-subdomain", subdomain || "");

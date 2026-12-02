@@ -1,7 +1,17 @@
-import { cookies } from "next/headers";
+import axios from "axios";
+import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
+import { extractSubdomain } from "./subdomain";
 
 export const BACKEND_URL = process.env.BACKEND_API_URL || "http://localhost:3000";
+
+const backendClient = axios.create({
+  baseURL: BACKEND_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
+  validateStatus: () => true,
+});
 
 export const ACCESS_TOKEN_COOKIE = "sipra_access_token";
 export const REFRESH_TOKEN_COOKIE = "sipra_refresh_token";
@@ -52,7 +62,28 @@ export async function getAccessTokenCookie(): Promise<string | null> {
 }
 
 /**
+ * Resolves the tenant subdomain from incoming request headers or host.
+ */
+async function getRequestSubdomain(): Promise<string | null> {
+  try {
+    const reqHeaders = await headers();
+    const explicit =
+      reqHeaders.get("x-tenant-subdomain") || reqHeaders.get("x-subdomain");
+    if (explicit && explicit.trim()) {
+      return explicit.trim().toLowerCase();
+    }
+    const host =
+      reqHeaders.get("x-forwarded-host") || reqHeaders.get("host") || "";
+    return extractSubdomain(host);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Proxies a JSON request to the Express backend and parses the ResponseEntity payload.
+ * Automatically forwards the Bearer token (from httpOnly cookie if not provided)
+ * and the `X-Tenant-Subdomain` header when available.
  */
 export async function proxyToBackend(
   path: string,
@@ -63,24 +94,31 @@ export async function proxyToBackend(
     headers?: Record<string, string>;
   } = {}
 ) {
-  const { method = "GET", body, token, headers = {} } = options;
+  const { method = "GET", body, token, headers: customHeaders = {} } = options;
 
-  const res = await fetch(`${BACKEND_URL}${path}`, {
+  const resolvedToken =
+    token !== undefined ? token : await getAccessTokenCookie().catch(() => null);
+  const resolvedSubdomain = await getRequestSubdomain();
+
+  const res = await backendClient.request({
+    url: path,
     method,
     headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...headers,
+      ...(resolvedToken ? { Authorization: `Bearer ${resolvedToken}` } : {}),
+      ...(resolvedSubdomain ? { "X-Tenant-Subdomain": resolvedSubdomain } : {}),
+      ...customHeaders,
     },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-    cache: "no-store",
+    ...(body !== undefined ? { data: body } : {}),
   });
 
-  const data = await res.json().catch(() => ({
-    status: res.status,
-    message: "Invalid response from backend",
-    data: null,
-  }));
+  const data =
+    typeof res.data === "object" && res.data !== null
+      ? res.data
+      : {
+          status: res.status,
+          message: "Invalid response from backend",
+          data: null,
+        };
 
   return { httpStatus: res.status, payload: data };
 }
