@@ -374,41 +374,76 @@ async function getTenantById(req, res) {
 
 /**
  * GET /api/tenants/subdomain/:subdomain
- * Fetches full tenant details (including memberships, classes, and config) by subdomain.
+ * Fetches basic non-confidential tenant data and teacher details by subdomain.
  */
 async function getTenantBySubdomain(req, res) {
     try {
-        const tenant = await findAuthorizedTenantBySubdomain(
-            req.params.subdomain,
-            req.user.id
-        );
+        const normalized = normalizeSubdomain(req.params.subdomain);
+        if (!normalized) {
+            return ResponseEntity.badRequest(res, "Subdomain is required");
+        }
 
-        const classes = await prisma.class.findMany({
-            where: { tenantId: tenant.id },
-            orderBy: { createdAt: "desc" },
+        const tenant = await prisma.tenant.findUnique({
+            where: { subdomain: normalized },
+            select: {
+                id: true,
+                name: true,
+                subdomain: true,
+                subject: true,
+                status: true,
+                memberships: {
+                    where: {
+                        status: "ACTIVE",
+                        user: { teacher: { isNot: null } },
+                    },
+                    select: {
+                        role: { select: { name: true } },
+                        user: {
+                            select: {
+                                id: true,
+                                fName: true,
+                                lName: true,
+                                teacher: {
+                                    select: {
+                                        profileImage: true,
+                                        coverImage: true,
+                                        qualifications: true,
+                                        bio: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
         });
 
-        let config = null;
-        if (tenant.configPath) {
-            try {
-                config = await readTenantConfig(tenant.configPath);
-            } catch (err) {
-                if (err.statusCode === 404) {
-                    config = buildDefaultTenantConfig(tenant);
-                } else {
-                    throw err;
-                }
-            }
-        } else {
-            config = buildDefaultTenantConfig(tenant);
+        if (!tenant) {
+            return ResponseEntity.notFound(res, "Tenant not found");
         }
+
+        const teachers = tenant.memberships
+            .filter((m) => m.user?.teacher)
+            .map((m) => ({
+                id: m.user.id,
+                fName: m.user.fName,
+                lName: m.user.lName,
+                role: m.role?.name || null,
+                profileImage: m.user.teacher.profileImage,
+                coverImage: m.user.teacher.coverImage,
+                qualifications: m.user.teacher.qualifications,
+                bio: m.user.teacher.bio,
+            }));
 
         return ResponseEntity.ok(res, "Tenant details fetched successfully", {
             tenant: {
-                ...tenant,
-                classes,
+                id: tenant.id,
+                name: tenant.name,
+                subdomain: tenant.subdomain,
+                subject: tenant.subject,
+                status: tenant.status,
+                teachers,
             },
-            config,
         });
     } catch (error) {
         return ResponseEntity.send(

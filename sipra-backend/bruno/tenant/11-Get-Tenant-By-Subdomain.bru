@@ -1,0 +1,43 @@
+meta {
+  name: Get Tenant By Subdomain
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/tenants/subdomain/{{subdomain}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal(res.getStatus());
+  });
+
+  test("Returns basic tenant data and teacher details without confidential fields", function() {
+    const tenant = res.getBody().data.tenant;
+    expect(tenant.id).to.be.a("string");
+    expect(tenant.name).to.be.a("string");
+    expect(tenant.subdomain).to.equal(bru.getEnvVar("subdomain"));
+    expect(tenant.status).to.be.a("string");
+    expect(tenant.teachers).to.be.an("array");
+
+    expect(tenant).to.not.have.property("memberships");
+    expect(tenant).to.not.have.property("configPath");
+    expect(tenant).to.not.have.property("isTrial");
+    expect(tenant).to.not.have.property("isSubscribed");
+    expect(tenant).to.not.have.property("nextPaymentDate");
+
+    if (tenant.teachers.length > 0) {
+      const teacher = tenant.teachers[0];
+      expect(teacher.id).to.be.a("string");
+      expect(teacher.fName).to.be.a("string");
+      expect(teacher.lName).to.be.a("string");
+      expect(teacher).to.not.have.property("nic");
+      expect(teacher).to.not.have.property("phone");
+      expect(teacher).to.not.have.property("email");
+    }
+  });
+}

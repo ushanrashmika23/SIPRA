@@ -7,11 +7,11 @@ const router = express.Router();
 // Public availability check (must be declared before /:id)
 router.get("/check-availability", tenentsController.checkAvailability);
 router.get("/:subdomain/config", tenentsController.getTenantConfig);
+router.get("/subdomain/:subdomain", tenentsController.getTenantBySubdomain);
 
 // Authenticated tenant management routes (associated with teacher/user)
 router.post("/", authenticate, tenentsController.createTenant);
 router.get("/", authenticate, tenentsController.listMyTenants);
-router.get("/subdomain/:subdomain", authenticate, tenentsController.getTenantBySubdomain);
 router.get("/:id", authenticate, tenentsController.getTenantById);
 router.put("/:id", authenticate, tenentsController.updateTenant);
 router.patch("/:id", authenticate, tenentsController.updateTenant);
