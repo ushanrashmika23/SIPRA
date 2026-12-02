@@ -77,9 +77,12 @@ async function dispatchOtp(user, channel, subject, messagePrefix) {
     subject,
     message: `${messagePrefix} Your verification code is ${otp}. It expires in ${OTP_EXPIRY_MINUTES} minutes.`,
     otp,
+    ...(resolvedChannel === "whatsapp" && user.email
+      ? { fallback: { channel: "email", to: user.email } }
+      : {}),
   });
 
-  return { channel: resolvedChannel, delivery };
+  return { channel: delivery.channel || resolvedChannel, delivery };
 }
 
 /**

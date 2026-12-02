@@ -1,0 +1,40 @@
+{
+  "tenantId": "0ff29536-fdec-40ef-acd9-601b1e5c16f1",
+  "name": "Ushan Rashmika - ICT",
+  "subdomain": "ushanrashmika",
+  "subject": "ICT",
+  "status": "ACTIVE",
+  "isTrial": true,
+  "isSubscribed": false,
+  "nextPaymentDate": null,
+  "createdAt": "2026-12-01T18:32:45.015Z",
+  "owner": {
+    "id": "ec9783cd-1b5a-4603-a557-cc0068a921f4",
+    "fName": "UshanRashmika",
+    "lName": "Rashmika",
+    "email": "ushanrashmika23@gmail.com",
+    "phone": "+94719949639",
+    "teacher": {
+      "qualifications": "B.Sc Hons in Comp Sc",
+      "bio": "Feel of ict"
+    }
+  },
+  "uiLayout": {
+    "theme": "default",
+    "primaryColor": "#2563eb",
+    "logoUrl": null,
+    "bannerUrl": null,
+    "layout": "sidebar",
+    "sections": []
+  },
+  "packageInfo": {
+    "planName": "TRIAL",
+    "features": [],
+    "limits": {
+      "maxClasses": 5,
+      "maxStudents": 100
+    },
+    "customPricing": null
+  },
+  "updatedAt": "2026-12-01T18:32:45.038Z"
+}

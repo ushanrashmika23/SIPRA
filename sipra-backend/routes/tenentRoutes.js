@@ -6,6 +6,7 @@ const router = express.Router();
 
 // Public availability check (must be declared before /:id)
 router.get("/check-availability", tenentsController.checkAvailability);
+router.get("/:subdomain/config", tenentsController.getTenantConfig);
 
 // Authenticated tenant management routes (associated with teacher/user)
 router.post("/", authenticate, tenentsController.createTenant);

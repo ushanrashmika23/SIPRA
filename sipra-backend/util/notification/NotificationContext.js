@@ -41,14 +41,37 @@ class NotificationContext {
   }
 
   /**
-   * Delegates notification delivery to the active strategy.
+   * Delegates notification delivery to the active strategy, with optional fallback channel on error.
    * @param {object} payload
+   * @param {{ channel: "email" | "whatsapp", to?: string }} [payload.fallback]
    */
   async send(payload) {
     if (!this.strategy) {
       throw new Error("No notification strategy has been set");
     }
-    return this.strategy.send(payload);
+
+    const { fallback, ...messagePayload } = payload;
+
+    try {
+      return await this.strategy.send(messagePayload);
+    } catch (primaryErr) {
+      if (fallback?.channel && fallback?.to) {
+        console.warn(
+          `[NotificationContext] Primary notification failed (${primaryErr.message}). Falling back to ${fallback.channel}.`
+        );
+        const fallbackNotifier = NotificationContext.forChannel(fallback.channel);
+        const fallbackResult = await fallbackNotifier.send({
+          ...messagePayload,
+          to: fallback.to,
+        });
+        return {
+          ...fallbackResult,
+          fallback: true,
+          primaryError: primaryErr.message,
+        };
+      }
+      throw primaryErr;
+    }
   }
 }
 

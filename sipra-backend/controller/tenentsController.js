@@ -1,6 +1,7 @@
 const prisma = require("../util/prisma");
 const ResponseEntity = require("../util/responseEntity");
 const {
+    extractTenantMetadata,
     buildDefaultTenantConfig,
     writeTenantConfig,
     readTenantConfig,
@@ -57,12 +58,7 @@ async function requireTeacherProfile(userId) {
 /**
  * Ensures the tenant exists and the user belongs to it.
  */
-async function findAuthorizedTenant(tenantId, userId) {
-    const tenant = await prisma.tenant.findUnique({
-        where: { id: tenantId },
-        include: TENANT_INCLUDE,
-    });
-
+function assertTenantAccess(tenant, userId) {
     if (!tenant) {
         const err = new Error("Tenant not found");
         err.statusCode = 404;
@@ -77,6 +73,61 @@ async function findAuthorizedTenant(tenantId, userId) {
     }
 
     return tenant;
+}
+
+/**
+ * Ensures the tenant exists (by ID) and the user belongs to it.
+ */
+async function findAuthorizedTenant(tenantId, userId) {
+    const tenant = await prisma.tenant.findUnique({
+        where: { id: tenantId },
+        include: TENANT_INCLUDE,
+    });
+
+    return assertTenantAccess(tenant, userId);
+}
+
+/**
+ * Ensures the tenant exists (by subdomain) and the user belongs to it.
+ */
+async function findAuthorizedTenantBySubdomain(subdomain, userId) {
+    const normalized = normalizeSubdomain(subdomain);
+    if (!normalized) {
+        const err = new Error("Subdomain is required");
+        err.statusCode = 400;
+        throw err;
+    }
+
+    const tenant = await prisma.tenant.findUnique({
+        where: { subdomain: normalized },
+        include: TENANT_INCLUDE,
+    });
+
+    return assertTenantAccess(tenant, userId);
+}
+
+/**
+ * Syncs core tenant metadata into the tenant's JSON config file.
+ */
+async function syncTenantConfigMetadata(tenant) {
+    if (!tenant?.configPath) return;
+    let currentConfig;
+    try {
+        currentConfig = await readTenantConfig(tenant.configPath);
+    } catch (err) {
+        if (err.statusCode === 404) {
+            currentConfig = buildDefaultTenantConfig(tenant);
+        } else {
+            throw err;
+        }
+    }
+
+    const updatedConfig = {
+        ...currentConfig,
+        ...extractTenantMetadata(tenant),
+        updatedAt: new Date().toISOString(),
+    };
+    await writeTenantConfig(tenant.configPath, updatedConfig);
 }
 
 /**
@@ -395,6 +446,8 @@ async function updateTenant(req, res) {
             include: TENANT_INCLUDE,
         });
 
+        await syncTenantConfigMetadata(tenant);
+
         return ResponseEntity.ok(res, "Tenant updated successfully", { tenant });
     } catch (error) {
         return ResponseEntity.send(
@@ -440,6 +493,8 @@ async function setTenantStatus(req, res, status) {
             include: TENANT_INCLUDE,
         });
 
+        await syncTenantConfigMetadata(tenant);
+
         const action = status === "ACTIVE" ? "enabled" : "disabled";
         return ResponseEntity.ok(res, `Tenant ${action} successfully`, { tenant });
     } catch (error) {
@@ -467,12 +522,12 @@ async function disableTenant(req, res) {
 }
 
 /**
- * GET /api/tenants/:id/config
- * Reads the tenant's JSON config file (custom UI layout & package info).
+ * GET /api/tenants/:subdomain/config
+ * Reads the tenant's JSON config file (custom UI layout & package info) by subdomain.
  */
 async function getTenantConfig(req, res) {
     try {
-        const existing = await findAuthorizedTenant(req.params.id, req.user.id);
+        const existing = await findAuthorizedTenantBySubdomain(req.params.subdomain, req.user.id);
         const config = await readTenantConfig(existing.configPath);
 
         return ResponseEntity.ok(res, "Tenant config fetched successfully", {
@@ -523,8 +578,7 @@ async function updateTenantConfig(req, res) {
         const updatedConfig = {
             ...currentConfig,
             ...body,
-            tenantId: existing.id,
-            subdomain: existing.subdomain,
+            ...extractTenantMetadata(existing),
             uiLayout:
                 body.uiLayout && typeof body.uiLayout === "object"
                     ? { ...(currentConfig.uiLayout || {}), ...body.uiLayout }

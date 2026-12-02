@@ -25,6 +25,43 @@ function resolveSafeConfigPath(relativePath) {
 }
 
 /**
+ * Extracts core tenant and owner metadata for the JSON config file.
+ */
+function extractTenantMetadata(tenant) {
+  const ownerMembership =
+    tenant.memberships?.find((m) => m.role?.name === "OWNER") ||
+    tenant.memberships?.[0];
+  const ownerUser = ownerMembership?.user || null;
+
+  return {
+    tenantId: tenant.id,
+    name: tenant.name,
+    subdomain: tenant.subdomain,
+    subject: tenant.subject ?? null,
+    status: tenant.status,
+    isTrial: Boolean(tenant.isTrial),
+    isSubscribed: Boolean(tenant.isSubscribed),
+    nextPaymentDate: tenant.nextPaymentDate ?? null,
+    createdAt: tenant.createdAt ?? null,
+    owner: ownerUser
+      ? {
+          id: ownerUser.id,
+          fName: ownerUser.fName,
+          lName: ownerUser.lName,
+          email: ownerUser.email ?? null,
+          phone: ownerUser.phone ?? null,
+          teacher: ownerUser.teacher
+            ? {
+                qualifications: ownerUser.teacher.qualifications ?? null,
+                bio: ownerUser.teacher.bio ?? null,
+              }
+            : null,
+        }
+      : null,
+  };
+}
+
+/**
  * Builds the default JSON config structure for a newly registered tenant.
  */
 function buildDefaultTenantConfig(tenant, overrides = {}) {
@@ -52,8 +89,7 @@ function buildDefaultTenantConfig(tenant, overrides = {}) {
   };
 
   return {
-    tenantId: tenant.id,
-    subdomain: tenant.subdomain,
+    ...extractTenantMetadata(tenant),
     uiLayout,
     packageInfo,
     updatedAt: new Date().toISOString(),
@@ -104,6 +140,7 @@ async function deleteTenantConfig(relativePath) {
 }
 
 module.exports = {
+  extractTenantMetadata,
   buildDefaultTenantConfig,
   writeTenantConfig,
   readTenantConfig,
