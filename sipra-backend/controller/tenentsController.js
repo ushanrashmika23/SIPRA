@@ -373,6 +373,53 @@ async function getTenantById(req, res) {
 }
 
 /**
+ * GET /api/tenants/subdomain/:subdomain
+ * Fetches full tenant details (including memberships, classes, and config) by subdomain.
+ */
+async function getTenantBySubdomain(req, res) {
+    try {
+        const tenant = await findAuthorizedTenantBySubdomain(
+            req.params.subdomain,
+            req.user.id
+        );
+
+        const classes = await prisma.class.findMany({
+            where: { tenantId: tenant.id },
+            orderBy: { createdAt: "desc" },
+        });
+
+        let config = null;
+        if (tenant.configPath) {
+            try {
+                config = await readTenantConfig(tenant.configPath);
+            } catch (err) {
+                if (err.statusCode === 404) {
+                    config = buildDefaultTenantConfig(tenant);
+                } else {
+                    throw err;
+                }
+            }
+        } else {
+            config = buildDefaultTenantConfig(tenant);
+        }
+
+        return ResponseEntity.ok(res, "Tenant details fetched successfully", {
+            tenant: {
+                ...tenant,
+                classes,
+            },
+            config,
+        });
+    } catch (error) {
+        return ResponseEntity.send(
+            res,
+            error.statusCode || 500,
+            error.message || "Failed to fetch tenant details"
+        );
+    }
+}
+
+/**
  * PUT / PATCH /api/tenants/:id
  */
 async function updateTenant(req, res) {
@@ -610,6 +657,7 @@ module.exports = {
     createTenant,
     listMyTenants,
     getTenantById,
+    getTenantBySubdomain,
     updateTenant,
     deleteTenant,
     enableTenant,
