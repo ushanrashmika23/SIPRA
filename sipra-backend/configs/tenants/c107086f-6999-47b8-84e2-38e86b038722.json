@@ -1,0 +1,40 @@
+{
+  "tenantId": "c107086f-6999-47b8-84e2-38e86b038722",
+  "name": "Ushan Rashmika - ICT",
+  "subdomain": "ushan",
+  "subject": "ICT",
+  "status": "ACTIVE",
+  "isTrial": true,
+  "isSubscribed": false,
+  "nextPaymentDate": null,
+  "createdAt": "2026-12-09T17:55:45.627Z",
+  "owner": {
+    "id": "ce6223ec-dacf-41e4-89dc-7d498d031f7a",
+    "fName": "Ushan",
+    "lName": "Rashmika",
+    "email": "ushanrashmika23@gmail.com",
+    "phone": "+94719949639",
+    "teacher": {
+      "qualifications": "B.Sc Hons in Comp Sc",
+      "bio": "From Logic Gates to Full-Stack Thinking. 🧠\nA modern ICT classroom built for Grade 6–11 & A/L students who want an A in exams and real skills beyond school.\n🔹 Interactive live classes + replay vault\n🔹 Structured tutes & targeted model papers"
+    }
+  },
+  "uiLayout": {
+    "theme": "default",
+    "primaryColor": "#2563eb",
+    "logoUrl": null,
+    "bannerUrl": null,
+    "layout": "sidebar",
+    "sections": []
+  },
+  "packageInfo": {
+    "planName": "TRIAL",
+    "features": [],
+    "limits": {
+      "maxClasses": 5,
+      "maxStudents": 100
+    },
+    "customPricing": null
+  },
+  "updatedAt": "2026-12-09T17:55:45.651Z"
+}

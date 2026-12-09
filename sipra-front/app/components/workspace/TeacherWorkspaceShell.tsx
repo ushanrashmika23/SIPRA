@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { RiMenuLine } from "@remixicon/react";
+import { api } from "@/lib/api";
+import { getGlobalSubdomain, setGlobalSubdomain } from "@/lib/subdomain";
 import {
   TEACHER_PRIMARY_NAV,
   TEACHER_SECONDARY_NAV,
@@ -51,6 +53,45 @@ export function TeacherWorkspaceShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [tenantChecked, setTenantChecked] = useState(false);
+  const [tenantSubdomain, setTenantSubdomain] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function resolveTenantSubdomain() {
+      try {
+        const existing = getGlobalSubdomain();
+        if (existing) {
+          if (active) setTenantSubdomain(existing);
+          return;
+        }
+
+        const { data } = await api.get<{
+          data?: {
+            tenants?: Array<{ subdomain?: string }>;
+          };
+        }>("/tenants", { params: { limit: 1 } });
+
+        if (!active) return;
+
+        const fetchedSubdomain = data?.data?.tenants?.[0]?.subdomain;
+        if (fetchedSubdomain) {
+          setGlobalSubdomain(fetchedSubdomain);
+          setTenantSubdomain(fetchedSubdomain);
+        }
+      } catch {
+        // 401 is handled by api interceptor; other errors let workspace views render
+      } finally {
+        if (active) setTenantChecked(true);
+      }
+    }
+
+    resolveTenantSubdomain();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const collapsed = useSyncExternalStore(
     subscribeToSidebarStorage,
@@ -136,6 +177,11 @@ export function TeacherWorkspaceShell({
           </div>
 
           <div className="flex items-center gap-2">
+            {tenantSubdomain && (
+              <span className="hidden sm:inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-[12px] font-medium text-[var(--muted-foreground)]">
+                {tenantSubdomain}.sipra.lk
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--success-border)] bg-[var(--success-background)] px-2.5 py-1 text-[12px] font-medium text-[var(--success)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
               Teacher Portal
@@ -144,7 +190,13 @@ export function TeacherWorkspaceShell({
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-8">
-          {children}
+          {tenantChecked ? (
+            children
+          ) : (
+            <div className="flex min-h-[240px] items-center justify-center">
+              <div className="h-6 w-6 rounded-full border-2 border-[var(--border-strong)] border-t-[var(--primary)] animate-spin" />
+            </div>
+          )}
         </main>
       </div>
     </div>

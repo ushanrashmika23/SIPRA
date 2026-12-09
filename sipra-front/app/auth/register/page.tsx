@@ -3,6 +3,18 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import {
+  RiArrowRightLine,
+  RiAwardLine,
+  RiBookOpenLine,
+  RiBuildingLine,
+  RiCheckLine,
+  RiGlobalLine,
+  RiMailLine,
+  RiPhoneLine,
+  RiUser3Line,
+} from "@remixicon/react";
 import { AlertBanner, AuthShell } from "../../components/auth/AuthShell";
 import { FormField } from "../../components/auth/FormField";
 import { OtpInput } from "../../components/auth/OtpInput";
@@ -18,7 +30,17 @@ import {
 } from "@/lib/validation";
 import { api, getApiErrorMessage } from "@/lib/api";
 
-type RegisterStep = 1 | 2 | 3;
+type RegisterStep = 1 | 2 | 3 | 4;
+
+interface RegisteredSummary {
+  fullName: string;
+  phone: string;
+  email: string | null;
+  brandName: string;
+  subject: string;
+  subdomain: string;
+  qualifications: string | null;
+}
 
 const STEPS = [
   { id: 1 as const, label: "Account" },
@@ -63,6 +85,8 @@ export default function RegisterPage() {
     message: string;
   } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [registeredSummary, setRegisteredSummary] =
+    useState<RegisteredSummary | null>(null);
 
   // OTP resend cooldown
   useEffect(() => {
@@ -71,19 +95,11 @@ export default function RegisterPage() {
     return () => clearInterval(timer);
   }, [cooldown]);
 
-  // Auto-slugify subdomain from brandName until user edits subdomain manually
-  useEffect(() => {
-    if (!subdomainTouched) {
-      setSubdomain(slugifySubdomain(brandName));
-    }
-  }, [brandName, subdomainTouched]);
-
   // Live debounced availability check for brandName & subdomain in Step 3
   useEffect(() => {
     if (step !== 3) return;
     const cleanSub = subdomain.trim().toLowerCase();
     if (!cleanSub || validateSubdomain(cleanSub)) {
-      setAvailability({ checking: false, available: null, message: null });
       return;
     }
 
@@ -320,8 +336,17 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push("/workspace/t");
-      router.refresh();
+      setRegisteredSummary({
+        fullName: `${fName.trim()} ${lName.trim()}`.trim(),
+        phone: normalizePhone(phone),
+        email: email.trim() ? email.trim().toLowerCase() : null,
+        brandName: brandName.trim(),
+        subject: subject.trim(),
+        subdomain: subdomain.trim().toLowerCase(),
+        qualifications: qualifications.trim() || null,
+      });
+      setBanner(null);
+      setStep(4);
     } finally {
       setLoading(false);
     }
@@ -373,6 +398,10 @@ export default function RegisterPage() {
     3: {
       title: "Teacher & Brand Setup",
       subtitle: "Configure your teaching profile and academy subdomain",
+    },
+    4: {
+      title: "Registration Complete",
+      subtitle: "Your teacher profile and academy workspace are ready",
     },
   };
 
@@ -527,7 +556,17 @@ export default function RegisterPage() {
               label="Brand / Academy Name"
               placeholder="e.g. Apex Academy"
               value={brandName}
-              onChange={(e) => setBrandName(e.target.value)}
+              onChange={(e) => {
+                const nextBrand = e.target.value;
+                setBrandName(nextBrand);
+                if (!subdomainTouched) {
+                  const nextSub = slugifySubdomain(nextBrand);
+                  setSubdomain(nextSub);
+                  if (!nextSub || validateSubdomain(nextSub)) {
+                    setAvailability({ checking: false, available: null, message: null });
+                  }
+                }
+              }}
               error={fieldErrors.brandName}
             />
 
@@ -537,8 +576,13 @@ export default function RegisterPage() {
                 placeholder="apex-academy"
                 value={subdomain}
                 onChange={(e) => {
+                  const nextSub = e.target.value.toLowerCase();
                   setSubdomainTouched(true);
-                  setSubdomain(e.target.value.toLowerCase());
+                  setSubdomain(nextSub);
+                  const cleanSub = nextSub.trim();
+                  if (!cleanSub || validateSubdomain(cleanSub)) {
+                    setAvailability({ checking: false, available: null, message: null });
+                  }
                 }}
                 error={fieldErrors.subdomain}
               />
@@ -611,6 +655,131 @@ export default function RegisterPage() {
               {loading ? "Setting up workspace..." : "Complete Registration"}
             </button>
           </form>
+        )}
+
+        {step === 4 && registeredSummary && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="flex flex-col gap-5"
+          >
+            {/* Animated success header */}
+            <div className="flex flex-col items-center text-center gap-2.5 pt-1">
+              <motion.div
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 320,
+                  damping: 20,
+                  delay: 0.08,
+                }}
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--success-background)] border border-[var(--success-border)] text-[var(--success)]"
+              >
+                <RiCheckLine className="size-6" aria-hidden />
+              </motion.div>
+              <div>
+                <h2 className="text-[17px] font-semibold text-[var(--foreground)]">
+                  Welcome to SIPRA, {registeredSummary.fullName}!
+                </h2>
+                <p className="mt-0.5 text-[13px] text-[var(--muted-foreground)]">
+                  Here is a summary of your registered account and academy details.
+                </p>
+              </div>
+            </div>
+
+            {/* Animated registered details list */}
+            <div className="rounded-[12px] border border-[var(--border)] bg-[var(--background)] divide-y divide-[var(--border)] overflow-hidden">
+              {[
+                {
+                  icon: RiUser3Line,
+                  label: "Full Name",
+                  value: registeredSummary.fullName,
+                },
+                {
+                  icon: RiPhoneLine,
+                  label: "WhatsApp",
+                  value: registeredSummary.phone,
+                },
+                ...(registeredSummary.email
+                  ? [
+                      {
+                        icon: RiMailLine,
+                        label: "Email",
+                        value: registeredSummary.email,
+                      },
+                    ]
+                  : []),
+                {
+                  icon: RiBuildingLine,
+                  label: "Academy / Brand",
+                  value: registeredSummary.brandName,
+                },
+                {
+                  icon: RiBookOpenLine,
+                  label: "Subject",
+                  value: registeredSummary.subject,
+                },
+                {
+                  icon: RiGlobalLine,
+                  label: "Portal Subdomain",
+                  value: `${registeredSummary.subdomain}.sipra.lk`,
+                },
+                ...(registeredSummary.qualifications
+                  ? [
+                      {
+                        icon: RiAwardLine,
+                        label: "Qualifications",
+                        value: registeredSummary.qualifications,
+                      },
+                    ]
+                  : []),
+              ].map((row, idx) => {
+                const Icon = row.icon;
+                return (
+                  <motion.div
+                    key={row.label}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: 0.25,
+                      delay: 0.14 + idx * 0.05,
+                      ease: "easeOut",
+                    }}
+                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]"
+                  >
+                    <span className="inline-flex items-center gap-2 text-[var(--muted-foreground)] shrink-0">
+                      <Icon className="size-4" aria-hidden />
+                      {row.label}
+                    </span>
+                    <span className="font-medium text-[var(--foreground)] text-end truncate">
+                      {row.value}
+                    </span>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Redirect to Login button */}
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: 0.45 }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  router.push("/auth");
+                  router.refresh();
+                }}
+                className="inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-[14px] font-medium transition-colors cursor-pointer"
+              >
+                Go to Login Page
+                <RiArrowRightLine className="size-4" aria-hidden />
+              </button>
+            </motion.div>
+          </motion.div>
         )}
       </div>
     </AuthShell>

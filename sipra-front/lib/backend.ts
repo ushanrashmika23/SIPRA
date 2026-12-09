@@ -3,7 +3,7 @@ import { cookies, headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { extractSubdomain } from "./subdomain";
 
-export const BACKEND_URL = process.env.BACKEND_API_URL || "http://localhost:3000";
+export const BACKEND_URL = process.env.BACKEND_API_URL || "http://localhost:3008";
 
 const backendClient = axios.create({
   baseURL: BACKEND_URL,

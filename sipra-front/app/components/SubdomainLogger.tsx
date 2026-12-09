@@ -8,7 +8,9 @@ export function SubdomainLogger({ subdomain }: { subdomain: string }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    setGlobalSubdomain(subdomain || null);
+    if (subdomain) {
+      setGlobalSubdomain(subdomain);
+    }
     console.log(`[Subdomain] page=${pathname} subdomain=${subdomain || "(root)"}`);
   }, [pathname, subdomain]);
 
