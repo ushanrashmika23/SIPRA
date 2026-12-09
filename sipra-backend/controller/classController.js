@@ -51,9 +51,20 @@ async function createClass(req, res) {
   try {
     await ensureTenantMembership(req.user.id, req.tenantId);
 
-    const { name, description, is_active } = req.body || {};
+    const { name, description, is_active, class_fee } = req.body || {};
     if (!name || !String(name).trim()) {
       return ResponseEntity.badRequest(res, "Class name is required");
+    }
+
+    let parsedFee = 0;
+    if (class_fee !== undefined && class_fee !== null && class_fee !== "") {
+      parsedFee = Number(class_fee);
+      if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+        return ResponseEntity.badRequest(
+          res,
+          "Class fee must be a valid non-negative number"
+        );
+      }
     }
 
     const trimmedName = String(name).trim();
@@ -75,6 +86,7 @@ async function createClass(req, res) {
         name: trimmedName,
         description: description ? String(description).trim() : null,
         is_active: is_active !== undefined ? Boolean(is_active) : true,
+        class_fee: parsedFee,
       },
       include: {
         _count: {
@@ -176,7 +188,7 @@ async function updateClass(req, res) {
     await ensureTenantMembership(req.user.id, req.tenantId);
     const existing = await findTenantClassOrThrow(req.params.id, req.tenantId);
 
-    const { name, description, is_active } = req.body || {};
+    const { name, description, is_active, class_fee } = req.body || {};
     const data = {};
 
     if (name !== undefined) {
@@ -209,6 +221,18 @@ async function updateClass(req, res) {
 
     if (is_active !== undefined) {
       data.is_active = Boolean(is_active);
+    }
+
+    if (class_fee !== undefined) {
+      const parsedFee =
+        class_fee === null || class_fee === "" ? 0 : Number(class_fee);
+      if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+        return ResponseEntity.badRequest(
+          res,
+          "Class fee must be a valid non-negative number"
+        );
+      }
+      data.class_fee = parsedFee;
     }
 
     if (Object.keys(data).length === 0) {

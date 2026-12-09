@@ -15,6 +15,7 @@ This document is the canonical reference for the SIPRA backend architecture, con
 | Auth | `jsonwebtoken` + `bcrypt` | Short-lived access JWT + DB-hashed refresh JWT |
 | Notifications | `nodemailer` (Google SMTP) + `fetch` (WhatsApp Cloud API) | Strategy pattern; default channel is `"whatsapp"` |
 | API Tests | Bruno (`sipra-backend/bruno/`) | `.bru` files for every endpoint |
+| Frontend | Next.js `16.4.6` + React `19.3.0` | App Router, Tailwind CSS v4, Axios (`sipra-front/`) |
 | Code Graph | `graphify` (`graphify-out/`) | Knowledge graph at `e:\SIPRA\graphify-out\` |
 
 ---
@@ -69,8 +70,18 @@ SIPRA/
         ├── environments/Local.bru
         ├── auth/                        # 16 auth & health test files
         ├── teacher/                     # 6 teacher test files
-        ├── tenant/                      # 8 tenant test files
+        ├── tenant/                      # 11 tenant test files
         └── class/                       # 7 class test files
+└── sipra-front/                         # Next.js frontend (App Router + Axios BFF)
+    ├── proxy.ts                         # Subdomain extraction (`x-subdomain` header)
+    ├── lib/
+    │   ├── api.ts                       # Client Axios instance (`X-Tenant-Subdomain` interceptor)
+    │   ├── backend.ts                   # Server Axios proxy + httpOnly auth cookies
+    │   └── subdomain.ts                 # Global `sipraSubdomain` state & hostname parser
+    └── app/
+        ├── api/                         # Next.js BFF route handlers -> Express backend
+        ├── auth/                        # Default teacher login, subdomain login, registration
+        └── workspace/                   # Teacher (`/workspace/t`) & Student (`/workspace/s`) portals
 ```
 
 ---

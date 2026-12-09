@@ -1,6 +1,26 @@
 # SIPRA Project Changelog
 
-All notable changes to the SIPRA backend are logged here chronologically to maintain consistency across sessions.
+All notable changes to the SIPRA project are logged here chronologically to maintain consistency across sessions.
+
+---
+
+## 2026-12-02
+### Subdomain-Specific Login & Frontend API Standardization (`sipra-front`)
+- **Axios & API Proxy Refactor**:
+  - Rewrote server-side `proxyToBackend` in `sipra-front/lib/backend.ts` to use `axios` (`15000ms` timeout, normalized `502`/`504` error handling) and added `proxyRequest` / `proxyAuthRequest` helpers to eliminate boilerplate across all `sipra-front/app/api/**/route.ts` handlers.
+  - Updated `sipra-front/lib/api.ts` (`axios`) with `15000ms` timeout, `withCredentials: true`, and a request interceptor attaching `X-Tenant-Subdomain` from the global subdomain state.
+  - Updated `proxyToBackend` in `sipra-front/lib/backend.ts` to automatically forward `Authorization: Bearer <token>` (from the `httpOnly` `sipra_access_token` cookie) and `X-Tenant-Subdomain` on every backend request.
+- **Global Subdomain Tracking**:
+  - Created `sipra-front/lib/subdomain.ts` maintaining `globalThis.sipraSubdomain` (`string | null`) with `extractSubdomain`, `getGlobalSubdomain`, and `setGlobalSubdomain`, shared with `sipra-front/proxy.ts` and synced in `SubdomainLogger.tsx`.
+- **Subdomain-Branded Universal Login (`/auth`)**:
+  - Added `GET /api/tenants/subdomain/[subdomain]` proxy route in `sipra-front/app/api/tenants/subdomain/[subdomain]/route.ts`.
+  - Updated `sipra-front/app/auth/page.tsx` (wrapped in `<Suspense>` for `nextConfig.cacheComponents` compatibility) with `AuthLoginClient.tsx`, `SubdomainLoginCard.tsx`, and shared `LoginForm.tsx`.
+  - Root domain `/auth` renders the default teacher-only login; `<subdomain>.sipra.lk/auth` renders a tenant-branded login card (cover image, profile image, tenant name, subject, teacher name, qualifications, bio) for all users, redirecting teachers and staff to `/workspace/t` and students to `/workspace/s`.
+
+### Public Tenant-by-Subdomain Endpoint & Role Routing (`sipra-backend`)
+- Added public `GET /api/tenants/subdomain/:subdomain` (`getTenantBySubdomain` in `controller/tenentsController.js` and `routes/tenentRoutes.js`) returning only non-confidential tenant fields (`id`, `name`, `subdomain`, `subject`, `status`) and active `teachers` (`id`, `fName`, `lName`, `role`, `profileImage`, `coverImage`, `qualifications`, `bio`).
+- Added Bruno test `sipra-backend/bruno/tenant/11-Get-Tenant-By-Subdomain.bru`.
+- Updated `findUserByIdentifier` and `loginWithOtp` in `controller/authController.js` to include `{ id }` references for `teacher`, `staff`, and `student` in `data.user` so the frontend can route teachers and staff to `/workspace/t`.
 
 ---
 

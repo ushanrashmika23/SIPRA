@@ -31,6 +31,11 @@ async function findUserByIdentifier({ identifier, phone, email }) {
     where: {
       OR: [{ phone: lookup }, { email: lookup }],
     },
+    include: {
+      teacher: { select: { id: true } },
+      staff: { select: { id: true } },
+      student: { select: { id: true } },
+    },
   });
 }
 
@@ -233,6 +238,11 @@ async function loginWithOtp(req, res) {
         otp: null,
         otpExpiresAt: null,
       },
+      include: {
+        teacher: { select: { id: true } },
+        staff: { select: { id: true } },
+        student: { select: { id: true } },
+      },
     });
 
     const tokens = await issueSessionTokens(updatedUser);
@@ -310,6 +320,11 @@ async function verifyOtp(req, res) {
         isVerified: true,
         otp: null,
         otpExpiresAt: null,
+      },
+      include: {
+        teacher: { select: { id: true } },
+        staff: { select: { id: true } },
+        student: { select: { id: true } },
       },
     });
 

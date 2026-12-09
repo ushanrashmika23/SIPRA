@@ -55,6 +55,7 @@ All responses use `ResponseEntity` format:
 | Method | Endpoint | Auth | Description | Bruno Test |
 |---|---|---|---|---|
 | `GET` | `/api/tenants/check-availability` | Public | Check `name` & `subdomain` availability (including `reserved_subdomains`) | `bruno/tenant/01-Check-Availability.bru` |
+| `GET` | `/api/tenants/subdomain/:subdomain` | Public | Get non-confidential basic tenant info & active `teachers` by subdomain | `bruno/tenant/11-Get-Tenant-By-Subdomain.bru` |
 | `POST` | `/api/tenants` | Bearer (Teacher) | Create tenant (1 per teacher, assigns `OWNER` membership) | `02-Create-Tenant.bru` |
 | `GET` | `/api/tenants` | Bearer | List tenants where user is a member (`page`, `limit`, `status`) | `03-List-My-Tenants.bru` |
 | `GET` | `/api/tenants/:id` | Bearer | Get tenant by ID (membership required) | `04-Get-Tenant-By-Id.bru` |
